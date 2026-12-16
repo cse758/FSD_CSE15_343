@@ -1,0 +1,31 @@
+{
+  "info": {
+    "name": "Library Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "bookId", "value": "" },
+    { "key": "issueId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Add book",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('bookId', pm.response.json().data._id);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/books", "body": { "mode": "raw", "raw": "{\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"copies\": 2\n}" } }
+    },
+    { "name": "Add book (invalid - negative copies)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/books", "body": { "mode": "raw", "raw": "{\n  \"title\": \"Bad\",\n  \"author\": \"X\",\n  \"copies\": -1\n}" } } },
+    { "name": "Get all books", "request": { "method": "GET", "url": "{{baseUrl}}/api/books" } },
+    { "name": "Get one book", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Update book", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/books/{{bookId}}", "body": { "mode": "raw", "raw": "{\n  \"title\": \"Clean Code (2nd Ed)\",\n  \"author\": \"Robert C. Martin\",\n  \"copies\": 3\n}" } } },
+    {
+      "name": "Issue book",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('issueId', pm.response.json().data._id);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/issues", "body": { "mode": "raw", "raw": "{\n  \"studentName\": \"Anurag\",\n  \"bookId\": \"{{bookId}}\"\n}" } }
+    },
+    { "name": "Get all issues", "request": { "method": "GET", "url": "{{baseUrl}}/api/issues" } },
+    { "name": "Return book", "request": { "method": "PUT", "url": "{{baseUrl}}/api/issues/{{issueId}}/return" } },
+    { "name": "Return book again (expect 400)", "request": { "method": "PUT", "url": "{{baseUrl}}/api/issues/{{issueId}}/return" } },
+    { "name": "Delete book", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}" } }
+  ]
+}
